@@ -1509,7 +1509,16 @@ export default function ProfilePage({ params }: { params: { username: string } }
         setError(null);
         } catch (err) {
         console.error('Error initializing profile:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load profile');
+        const message = err instanceof Error ? err.message : 'Failed to load profile';
+        if (/failed to fetch|network|load failed/i.test(message)) {
+          setError(
+            'Could not reach the database. The Superfolio Supabase project may be paused, removed, or misconfigured.'
+          );
+        } else if (message.includes('JSON') || message.includes('PGRST')) {
+          setError('Failed to load profile. The user may not exist or the database policy blocked access.');
+        } else {
+          setError(message || 'Failed to load profile');
+        }
         setProfile(null);
         setProjects([]);
         setSocialLinks([]);
